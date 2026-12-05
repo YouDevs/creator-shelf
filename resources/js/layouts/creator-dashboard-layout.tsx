@@ -1,22 +1,46 @@
 import { Link, usePage } from '@inertiajs/react';
+import type { InertiaLinkProps } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
 import StoreController from '@/actions/App/Http/Controllers/StoreController';
 import { Badge } from '@/components/marketplace/badge';
+import { useCurrentUrl } from '@/hooks/use-current-url';
 import { cn } from '@/lib/utils';
 import { dashboard } from '@/routes';
+import type { Auth } from '@/types';
 import type { StoreSummary } from '@/types/store';
 
-const navigationItems = [
-    { label: 'Overview', icon: 'dashboard', isActive: true },
-    { label: 'My Products', icon: 'inventory_2', isActive: false },
-    { label: 'Sales', icon: 'payments', isActive: false },
-    { label: 'Analytics', icon: 'leaderboard', isActive: false },
-    { label: 'Settings', icon: 'settings', isActive: false },
-] as const;
+type NavigationItem = {
+    label: string;
+    icon: string;
+    href?: InertiaLinkProps['href'];
+};
+
+const creatorNavigationItems: NavigationItem[] = [
+    { label: 'Overview', icon: 'dashboard', href: dashboard() },
+    { label: 'My Products', icon: 'inventory_2' },
+    { label: 'Sales', icon: 'payments' },
+    { label: 'Analytics', icon: 'leaderboard' },
+    { label: 'Settings', icon: 'settings' },
+];
 
 function CreatorDashboardLayout({ children }: { children: ReactNode }) {
-    const { store } = usePage<{ store: StoreSummary | null }>().props;
+    const { auth, store } = usePage<{
+        auth: Auth;
+        store?: StoreSummary | null;
+    }>().props;
+    const { isCurrentOrParentUrl } = useCurrentUrl();
+    const navigationItems = auth.user.is_admin
+        ? [
+              ...creatorNavigationItems,
+              {
+                  label: 'Categories',
+                  icon: 'category',
+                  href: CategoryController.index.url(),
+              },
+          ]
+        : creatorNavigationItems;
 
     return (
         <div className="min-h-screen bg-background text-on-surface lg:h-screen lg:overflow-hidden">
@@ -55,9 +79,12 @@ function CreatorDashboardLayout({ children }: { children: ReactNode }) {
                     className="flex grow gap-xs overflow-x-auto pb-1 font-label-mono text-label-mono lg:flex-col lg:overflow-visible lg:pb-0"
                 >
                     {navigationItems.map((item) => {
+                        const isActive = item.href
+                            ? isCurrentOrParentUrl(item.href)
+                            : false;
                         const className = cn(
                             'flex shrink-0 items-center gap-xs border-[2px] p-2 transition-colors lg:gap-sm',
-                            item.isActive
+                            isActive
                                 ? 'scale-[0.97] border-on-background bg-secondary-container font-bold text-on-secondary-container hard-shadow-sm'
                                 : 'border-transparent text-on-surface-variant hover:border-on-background hover:bg-primary-fixed-dim hover:text-on-primary-fixed',
                         );
@@ -73,10 +100,10 @@ function CreatorDashboardLayout({ children }: { children: ReactNode }) {
                             </>
                         );
 
-                        return item.isActive ? (
+                        return item.href ? (
                             <Link
                                 key={item.label}
-                                href={dashboard()}
+                                href={item.href}
                                 className={className}
                             >
                                 {content}
