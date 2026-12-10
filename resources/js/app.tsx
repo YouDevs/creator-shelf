@@ -19,6 +19,8 @@ createInertiaApp({
                 return CreatorDashboardLayout;
             case name.startsWith('stores/'):
                 return CreatorDashboardLayout;
+            case name.startsWith('admin'):
+                return CreatorDashboardLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):

@@ -21,6 +21,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $last_name
  * @property string|null $username
  * @property string $email
+ * @property bool $is_admin
  * @property string|null $google_id
  * @property Carbon|null $email_verified_at
  * @property string $password
@@ -47,9 +48,18 @@ class User extends Authenticatable implements PasskeyUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'is_admin' => 'boolean',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Determine whether the user can administer the platform.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->is_admin;
     }
 
     /**
