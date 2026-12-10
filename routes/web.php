@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\PlatformSettingController;
 use App\Http\Controllers\Auth\GoogleAuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\StoreController;
@@ -28,6 +29,11 @@ Route::middleware('auth')->group(function () {
     Route::resource('admin/categories', CategoryController::class)
         ->except('show')
         ->names('admin.categories');
+
+    Route::get('admin/settings', [PlatformSettingController::class, 'edit'])
+        ->name('admin.settings.edit');
+    Route::patch('admin/settings', [PlatformSettingController::class, 'update'])
+        ->name('admin.settings.update');
 });
 
 Route::get('stores/{store:subdomain}', [StoreController::class, 'show'])->name('stores.public');

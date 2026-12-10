@@ -21,6 +21,8 @@ createInertiaApp({
                 return CreatorDashboardLayout;
             case name.startsWith('admin/categories'):
                 return CreatorDashboardLayout;
+            case name.startsWith('admin/settings'):
+                return CreatorDashboardLayout;
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):

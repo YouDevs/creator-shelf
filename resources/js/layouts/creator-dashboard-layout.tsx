@@ -3,6 +3,7 @@ import type { InertiaLinkProps } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
+import PlatformSettingController from '@/actions/App/Http/Controllers/Admin/PlatformSettingController';
 import StoreController from '@/actions/App/Http/Controllers/StoreController';
 import { Badge } from '@/components/marketplace/badge';
 import { useCurrentUrl } from '@/hooks/use-current-url';
@@ -38,6 +39,11 @@ function CreatorDashboardLayout({ children }: { children: ReactNode }) {
                   label: 'Categories',
                   icon: 'category',
                   href: CategoryController.index.url(),
+              },
+              {
+                  label: 'Platform Settings',
+                  icon: 'tune',
+                  href: PlatformSettingController.edit.url(),
               },
           ]
         : creatorNavigationItems;
