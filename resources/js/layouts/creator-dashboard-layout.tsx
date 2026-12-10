@@ -2,6 +2,7 @@ import { Link, usePage } from '@inertiajs/react';
 import type { InertiaLinkProps } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
+import AdminDashboardController from '@/actions/App/Http/Controllers/Admin/AdminDashboardController';
 import CategoryController from '@/actions/App/Http/Controllers/Admin/CategoryController';
 import PlatformSettingController from '@/actions/App/Http/Controllers/Admin/PlatformSettingController';
 import StoreController from '@/actions/App/Http/Controllers/StoreController';
@@ -13,6 +14,7 @@ import type { Auth } from '@/types';
 import type { StoreSummary } from '@/types/store';
 
 type NavigationItem = {
+    exact?: boolean;
     label: string;
     icon: string;
     href?: InertiaLinkProps['href'];
@@ -26,26 +28,37 @@ const creatorNavigationItems: NavigationItem[] = [
     { label: 'Settings', icon: 'settings' },
 ];
 
+const adminNavigationItems: NavigationItem[] = [
+    {
+        exact: true,
+        label: 'Platform Overview',
+        icon: 'admin_panel_settings',
+        href: AdminDashboardController.url(),
+    },
+    {
+        label: 'Categories',
+        icon: 'category',
+        href: CategoryController.index.url(),
+    },
+    {
+        label: 'Platform Settings',
+        icon: 'tune',
+        href: PlatformSettingController.edit.url(),
+    },
+    {
+        label: 'Reviews',
+        icon: 'rate_review',
+    },
+];
+
 function CreatorDashboardLayout({ children }: { children: ReactNode }) {
     const { auth, store } = usePage<{
         auth: Auth;
         store?: StoreSummary | null;
     }>().props;
-    const { isCurrentOrParentUrl } = useCurrentUrl();
+    const { isCurrentOrParentUrl, isCurrentUrl } = useCurrentUrl();
     const navigationItems = auth.user.is_admin
-        ? [
-              ...creatorNavigationItems,
-              {
-                  label: 'Categories',
-                  icon: 'category',
-                  href: CategoryController.index.url(),
-              },
-              {
-                  label: 'Platform Settings',
-                  icon: 'tune',
-                  href: PlatformSettingController.edit.url(),
-              },
-          ]
+        ? [...adminNavigationItems, ...creatorNavigationItems]
         : creatorNavigationItems;
 
     return (
@@ -86,7 +99,9 @@ function CreatorDashboardLayout({ children }: { children: ReactNode }) {
                 >
                     {navigationItems.map((item) => {
                         const isActive = item.href
-                            ? isCurrentOrParentUrl(item.href)
+                            ? item.exact
+                                ? isCurrentUrl(item.href)
+                                : isCurrentOrParentUrl(item.href)
                             : false;
                         const className = cn(
                             'flex shrink-0 items-center gap-xs border-[2px] p-2 transition-colors lg:gap-sm',

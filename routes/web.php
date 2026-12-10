@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\PlatformSettingController;
 use App\Http\Controllers\Auth\GoogleAuthController;
@@ -26,6 +27,7 @@ Route::middleware('auth')->group(function () {
     Route::get('stores/{store}/edit', [StoreController::class, 'edit'])->name('stores.edit');
     Route::patch('stores/{store}', [StoreController::class, 'update'])->name('stores.update');
 
+    Route::get('admin', AdminDashboardController::class)->name('admin.dashboard');
     Route::resource('admin/categories', CategoryController::class)
         ->except('show')
         ->names('admin.categories');
